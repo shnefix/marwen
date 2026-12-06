@@ -1,0 +1,24 @@
+# Secrets et configuration locale
+.env
+*.token
+proxmox_token
+
+# État et journaux d'exécution
+state.json
+state.*.json
+server.log
+*.log
+deployments/
+deployments.*/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform.lock.hcl
+
+# Python
+__pycache__/
+.venv/
