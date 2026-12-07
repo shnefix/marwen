@@ -184,6 +184,9 @@ Adapter les valeurs à **votre** réseau :
 4. Premier déploiement conseillé : le **site statique** de la [section 7](#7-dépôts-de-test-qui-fonctionnent) (~1 min).
    Le conteneur apparaît en direct dans l'interface Proxmox.
 
+**Pour arrêter** : **Ctrl + C** dans PowerShell, puis **éteindre** la VM Proxmox (VMware : *VM → Power → Shut Down Guest*).
+Éviter *Suspend* : à la reprise, l'horloge de Proxmox peut être en retard et faire échouer les installations.
+
 ### 5.6 (Optionnel) Machines virtuelles
 
 Les conteneurs LXC suffisent pour tous les frameworks. Pour activer aussi l'option **Machine virtuelle** :
@@ -247,6 +250,7 @@ Laravel → projet Laravel standard ; statique → `index.html` à la racine ou 
 | Journal : `timeout - last error: dial tcp ...:22` | Le PC ne joint pas l'IP du conteneur : la plage `IP_POOL_*` doit être dans le même réseau que Proxmox, avec la bonne `GATEWAY` |
 | Journal : `VM ... already exists` | `VMID_START` est déjà utilisé sur Proxmox : choisir une autre valeur |
 | Statut *Échec* pendant `apt-get` | Le conteneur n'a pas Internet : vérifier `GATEWAY` et `DNS` |
+| Journal : `Release file ... is not valid yet`, puis `git: command not found` | L'horloge de Proxmox est en retard (souvent après une mise en veille de la VM). Redémarrer Proxmox, vérifier l'heure avec `date` dans son Shell, puis supprimer l'application en échec et la redéployer |
 | L'option *Machine virtuelle* est grisée | Normal sans KVM : voir [5.6](#56-optionnel-machines-virtuelles) |
 
 ---
