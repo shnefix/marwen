@@ -10,6 +10,8 @@ Frameworks pris en charge : **Flask, Django, Node.js, Laravel, site statique**.
 
 ## Sommaire
 
+**Pour commencer : [Guide de lancement pas à pas](#guide-de-lancement-pas-à-pas)**
+
 1. [Deux modes de fonctionnement](#1-deux-modes-de-fonctionnement)
 2. [Prérequis](#2-prérequis)
 3. [Récupérer le projet](#3-récupérer-le-projet)
@@ -19,6 +21,98 @@ Frameworks pris en charge : **Flask, Django, Node.js, Laravel, site statique**.
 7. [Dépôts de test qui fonctionnent](#7-dépôts-de-test-qui-fonctionnent)
 8. [Dépannage](#8-dépannage)
 9. [Structure, API et sécurité](#9-structure)
+
+---
+
+## Guide de lancement pas à pas
+
+Ce guide suffit pour lancer le projet sous Windows 10/11. Les sections numérotées plus bas donnent le détail de chaque étape.
+
+### A. Première fois : mode démo (sans Proxmox)
+
+1. **Installer Python** depuis https://www.python.org/downloads/ en cochant **« Add python.exe to PATH »**, puis **Git** depuis https://git-scm.com/download/win.
+2. **Ouvrir PowerShell** : touche Windows, taper `PowerShell`, Entrée.
+3. **Vérifier l'installation** : chaque commande doit afficher un numéro de version.
+
+   ```powershell
+   python --version
+   git --version
+   ```
+
+4. **Télécharger le projet** et entrer dans son dossier :
+
+   ```powershell
+   cd $HOME
+   git clone https://github.com/shnefix/marwen.git
+   cd marwen
+   ```
+
+5. **Lancer la démo** :
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\run_demo.ps1 -Port 5050
+   ```
+
+   Le premier lancement installe Flask : il faut Internet et patienter un peu. C'est prêt quand
+   `Running on http://127.0.0.1:5050` s'affiche. **Laisser cette fenêtre ouverte** : la fermer arrête le projet.
+
+6. **Ouvrir http://localhost:5050** : le badge **« Mode démo (simulation) »** doit être visible.
+7. **Essayer un déploiement** avec ces valeurs, puis cliquer sur **Déployer** :
+
+   | Champ | Valeur |
+   |---|---|
+   | Nom | `test-static` |
+   | Dépôt GitHub | `https://github.com/cloudacademy/static-website-example` |
+   | Branche | `master` |
+   | Framework | Site statique |
+   | Type de machine | Conteneur LXC |
+   | Taille | Small |
+
+   Le statut passe à **En ligne**. En démo, le lien affiché ne s'ouvre pas : aucune machine n'est réellement créée.
+
+8. **Supprimer** l'application d'essai avant de passer au mode réel (les deux modes partagent la même liste),
+   puis arrêter avec **Ctrl + C**.
+
+### B. Première fois : mode réel (avec Proxmox)
+
+À faire une seule fois, après avoir réussi la partie A. Prévoir de préférence un PC avec 16 Go de RAM.
+
+- [ ] Installer Terraform : `winget install Hashicorp.Terraform`, puis **rouvrir PowerShell**
+- [ ] Installer Proxmox dans une VM VMware → [5.1](#51-installer-proxmox-si-vous-nen-avez-pas)
+- [ ] Télécharger le template Ubuntu et créer le jeton API → [5.2](#52-préparer-proxmox-une-seule-fois)
+- [ ] Créer la clé SSH et enregistrer le jeton sur le PC → [5.3](#53-créer-la-clé-ssh-et-stocker-le-jeton-sur-le-pc)
+- [ ] Copier `.env.example` en `.env` et l'adapter → [5.4](#54-configurer-env)
+
+Dans `.env`, remplacer **toutes** les adresses IP par celles de votre réseau et `VOUS` par votre nom d'utilisateur Windows.
+Ensuite, suivre la partie C.
+
+### C. Les fois suivantes : mode réel
+
+1. **Démarrer la VM Proxmox** dans VMware et attendre l'invite `pve login:`. Il n'est pas nécessaire de se connecter.
+2. **Lancer le projet** dans PowerShell :
+
+   ```powershell
+   cd $HOME\marwen
+   powershell -ExecutionPolicy Bypass -File .\run_real.ps1 -Port 5050
+   ```
+
+   Le script doit afficher **« Proxmox OK »**, puis `Mode PRODUCTION (Proxmox réel)`.
+
+3. **Ouvrir http://localhost:5050** : le badge doit indiquer **« Connecté à Proxmox »**. Sinon, actualiser la page.
+4. **Déployer** avec les valeurs du tableau de la partie A. Compter d'une à plusieurs minutes selon la mémoire disponible ;
+   **Journal** montre l'avancement.
+5. Au statut **En ligne**, cliquer sur le lien : le site s'ouvre, hébergé dans un vrai conteneur Proxmox.
+
+### D. Arrêter le projet
+
+1. **Supprimer** les applications dont vous n'avez plus besoin, pour libérer la mémoire de Proxmox.
+2. Appuyer sur **Ctrl + C** dans PowerShell.
+3. Éteindre la VM Proxmox : *VM → Power → Shut Down Guest* (pas *Suspend*).
+
+En cas d'erreur, ouvrir le **Journal** de l'application et consulter le [dépannage](#8-dépannage).
+
+> Le projet est accessible depuis les autres appareils du réseau : l'utiliser sur un réseau de confiance,
+> ou définir `PAAS_USER` et `PAAS_PASSWORD` dans `.env`.
 
 ---
 
@@ -58,12 +152,10 @@ Commencez toujours par le **mode démo** pour vérifier que l'installation est c
 Ouvrir **PowerShell** puis :
 
 ```powershell
-cd $HOME\Desktop
-git clone <URL-de-ce-dépôt> paas
-cd paas
+cd $HOME
+git clone https://github.com/shnefix/marwen.git
+cd marwen
 ```
-
-> Remplacez `<URL-de-ce-dépôt>` par l'adresse affichée sur le bouton vert **Code** de GitHub.
 
 Si PowerShell refuse d'exécuter les scripts `.ps1` (« l'exécution de scripts est désactivée »), autorisez-les une fois pour votre utilisateur :
 
